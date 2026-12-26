@@ -12,6 +12,7 @@
 \usepackage{xstring}
 \usepackage[most]{tcolorbox}
 
+
 % ---------- Colors (dark maroon / lavender) ----------
 \definecolor{maroon}{RGB}{122, 26, 75}
 \definecolor{lavender}{RGB}{238, 233, 248}
@@ -52,97 +53,16 @@
 \begin{multicols*}{5}
 
 % =====================================================
-\section{Regression and optimization}
-\subsection{Linear regression, OLS}
-% TODO
+\textcolor{red}{Ridge regression ($L_2$)}
+$
+\mathcal L(w)=\frac1n\|y-Xw\|_2^2+ \frac{\lambda}{n}\|w\|_2^2$\\
+$\Rightarrow\hat w=(X^\top X+\lambda\ii)^{-1}X^\top y$
+If $n>d \rightarrow$ invertible, no need to add ridge. Otherwise never invertible.
+\textcolor{red}{Set split}
 
-\subsection{Gradient descent and SGD}
-% TODO
 
-\subsection{Maximum likelihood and MAP}
-% TODO
 
-% =====================================================
-\section{Regularization and model selection}
-\subsection{Ridge regression}
-% TODO
 
-\subsection{Bias--variance, validation, test}
-% TODO
-
-\subsection{Early stopping}
-% TODO
-
-% =====================================================
-\section{Classification}
-\subsection{Logistic regression}
-% TODO
-
-\subsection{Multiclass: softmax, one-hot, cross-entropy}
-% TODO
-
-\subsection{$k$-nearest neighbours}
-% TODO
-
-% =====================================================
-\section{Unsupervised learning}
-\subsection{PCA and SVD}
-% TODO
-
-\subsection{$k$-means and silhouette}
-% TODO
-
-\subsection{EM algorithm}
-% TODO
-
-% =====================================================
-\section{Sampling}
-\subsection{Markov chains, detailed balance}
-% TODO
-
-\subsection{Metropolis--Hastings}
-% TODO
-
-% =====================================================
-\section{Kernel methods}
-\subsection{Representer theorem}
-% TODO
-
-\subsection{Kernel ridge regression}
-% TODO
-
-\subsection{Random features}
-% TODO
-
-% =====================================================
-\section{Neural networks}
-\subsection{Two-layer and deep networks}
-
-\begin{defbox}{def:10.6}{Def}{Deep feed-forward network}
-\begin{gather*}
-f_W(X_\mu)=\phi^{(L)}\Big(\sum_{a_L=1}^{p_L}W^{(L)}_{a_L}\phi^{(L-1)}\Big(\cdots\\
-\cdots\phi^{(2)}\Big(\sum_{a_2=1}^{p_2}W^{(2)}_{a_3a_2}\phi^{(1)}\Big(\\
-\sum_{a_1=1}^{p_1}W^{(1)}_{a_2a_1}X_{\mu a_1}\Big)\Big)\Big)\Big)\\
-= \big( h^{(L)} \circ \cdots \circ h^{(1)} \big)(X_\mu),\\
-h^{(l)}(z) = \phi^{(l)}\big( W^{(l)} z \big),\\
-z \in \mathbb{R}^{p_l},\quad W^{(l)} \in \mathbb{R}^{p_{l+1} \times p_l}
-\end{gather*}
-with $W=(W^{(1)},\dots,W^{(L)})$ the trainable weights, $p_1=d$, $p_{L+1}=1$, and $\phi^{(l)}$ the activation function of layer $l$.
-\end{defbox}
-
-\subsection{Backpropagation and training}
-% TODO
-
-\subsection{Convolutional networks}
-% TODO
-
-\subsection{Attention and transformers}
-% TODO
-
-% =====================================================
-\section{Generative models}
-\subsection{Diffusion}
-% TODO
 
 \end{multicols*}
 \end{document}
