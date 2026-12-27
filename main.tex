@@ -50,19 +50,69 @@
 
 \begin{document}
 % body kept at full 10pt (no \scriptsize)
-\begin{multicols*}{5}
+\begin{multicols*}{3}
 
 % =====================================================
-\textcolor{red}{Ridge regression ($L_2$)}
-$
-\mathcal L(w)=\frac1n\|y-Xw\|_2^2+ \frac{\lambda}{n}\|w\|_2^2$\\
-$\Rightarrow\hat w=(X^\top X+\lambda\ii)^{-1}X^\top y$
-If $n>d \rightarrow$ invertible, no need to add ridge. Otherwise never invertible.
-\textcolor{red}{Set split}
+\textcolor{red}{General optimization problem}\\ 
+$P(\theta|D)=\frac{P(D|\theta)P(\theta)}{P(D)}$ with $P(\theta|D)$: \textbf{posterior}, $P(D|\theta)$: \textbf{likelihood}, $P(\theta)$: \textbf{prior}, $P(D)$: \textbf{evidence}.
+
+\textcolor{blue}{MLE}: $\hat\theta_*=\arg\max_\theta P(D|\theta)$
+\textcolor{blue}{MAP}: $\hat\theta_*=\arg\max_\theta P(\theta|D)$ 
+
+suppose $y_\mu=X_\mu^\top w^*+\xi_\mu$. Alors MAP gives $\mathcal L(w)=\frac1n\sum_{\mu=1}^n-\log\big(P(y_\mu|X_\mu^\top w)\big)+\frac1n\sum_{i=1}^d-\log\big(P(w_i)\big)$ and in general:
+
+$\mathcal L(w)=\frac1n\sum_{\mu=1}^n\underbrace{l\big(y_\mu,f_w(X_\mu)\big)}_{\text{loss function}}+\frac{\lambda}{n}\sum_{i=1}^d\underbrace{r(w_i)}_{\text{regularization}}$ where $f_w(\cdot)$ is the model.
+
+\textcolor{blue}{Ridge Regression}: $P(w^*)=\prod_{i=1}^d\frac{e^{-\frac{1}{2\sigma}(w_i^*)^2}}{\sqrt{2\pi\sigma}},\,
+P(\xi_\mu)=\frac{e^{-\frac{1}{2\Delta}\xi_\mu^2}}{\sqrt{2\pi\Delta}}$
+
+\textcolor{blue}{Robust regression}: $P(\xi_\mu)\sim\exp(-\gamma|\xi_\mu|)$, then MLE gives $l(y,z)=|y-z|$
+
+\textcolor{blue}{Lasso regression}: Square loss and $P(w)\sim \exp(-\gamma\|w\|_1)$
+$L_1$ norm makes some of the weights equal to 0. No closed formed $\Rightarrow$ GD.
+
+\textcolor{red}{GD}
+$w^{(t)}\leftarrow w^{(t-1)}-\gamma\nabla_w\mathcal L\big(w^{(t-1)}\big)$. 
+
+\textcolor{blue}{SGD}: $w_i^{t+1}=w_i^t-\gamma\Big(\frac1n\sum_{\mu\in B_t}\frac{\partial l(y_\mu,f_w(X_\mu))}{\partial w_i}+\frac\lambda n\frac{\partial r(w_i)}{\partial w_i}\Big)$. Epoch: One pass through every batch.
+
+\textcolor{blue}{Momentum}: EMA on past gradients $m^{(t)}=\beta m^{(t-1)}+(1-\beta)\nabla_w\mathcal L\big(w^{(t-1)}\big),\, w^{(t)}=w^{(t-1)}-\gamma m^{(t)}$
+
+\textcolor{blue}{Adaptative learning rate}: $g^{(t)}=\nabla_w\mathcal L\big(w^{(t-1)}\big),\, v^{(t)}=\beta v^{(t-1)}+(1-\beta)\big(g^{(t)}\big)^2, \,
+w^{(t)}=w^{(t-1)}-\gamma\frac{g^{(t)}}{\sqrt{v^{(t)}}+\varepsilon}$
+
+\textcolor{blue}{ADAM} $m^{(t)}=\beta_1m^{(t-1)}+(1-\beta_1)g^{(t)},\,
+v^{(t)}=\beta_2v^{(t-1)}+(1-\beta_2)\big(g^{(t)}\big)^2,\,
+\hat m^{(t)}=\frac{m^{(t)}}{1-\beta_1^t},\,\hat v^{(t)}=\frac{v^{(t)}}{1-\beta_2^t},\,
+w^{(t)}=w^{(t-1)}-\alpha\frac{\hat m^{(t)}}{\sqrt{\hat v^{(t)}}+\varepsilon}$
+
+\textcolor{blue}{ADAMW} $w^{(t)}=w^{(t-1)}-\gamma\Big(\frac{\hat m^{(t)}}{\sqrt{\hat v^{(t)}}+\varepsilon}+\lambda w^{(t-1)}\Big)$, the regularization is added by hand after ADAM computation.
 
 
 
 
+
+\textcolor{red}{Linear classification}: \textcolor{blue}{Binary} samples $X^\mu\in\mathbb R^d$, labels $y^\mu\in\{\pm1\}$. Find the hyperplane $Xw=0$, with rows $(1,X_1^\mu,\dots,X_d^\mu)$ and $w\in\mathbb R^{d+1}$, such that $\mathrm{sign}(w^\top X^\mu)=y^\mu$, by minimizing $\mathcal L(w)=\sum_{\mu=1}^n l\big(y_\mu,w^\top X^\mu\big)$.
+Losses, as functions of the margin $yz$ with $z=w^\top X$:
+$\text{zero-one: } l_{01}=\tfrac12\big(1-y\,\mathrm{sign}(z)\big)$, \
+$\text{least-square: } l_{\rm LS}=(y-z)^2$, \
+$\text{hinge: } l_{\rm hinge}=\max(0,1-yz)$, \
+$\text{logistic: } l_{\rm log}=\log\big(1+e^{-yz}\big)$.
+
+\textcolor{blue}{Multiclass}: $k>2$ classes. One-hot labels $y_\mu\in\{0,1\}^k$ ($1$ in row $a$ if $\mu$ is in class $a$), weights $w\in\mathbb R^{d\times k}$ (column $w_{:a}$ = class $a$), and
+$p_{\mu a}=P(y_{\mu a}=1|X_\mu,w)={e^{X_\mu^\top w_a}}/{\sum_{b=1}^k e^{X_\mu^\top w_b}}$ (\textbf{softmax}).
+Likelihood $P(y|X,w)=\prod_\mu\prod_a p_{\mu a}^{\,y_{\mu a}}$, so the negative log-likelihood is the \textbf{cross-entropy} loss
+$\mathcal L(w)=-\frac1n\sum_{\mu=1}^n\sum_{a=1}^k y_{\mu a}\log p_{\mu a}$.
+Predicted class of a new sample: $\arg\max_a p_{\rm new,a}$.
+
+\textcolor{red}{Non-linear classifications}: \textcolor{blue}{Add feature}: add extra dimensio or change coordinates, e.g append feature $x_3 =x_1 \cdot x_2$ \textcolor{blue}{KNN}: $\hat y_{\rm new}(X_{\rm new})=\frac1k\sum_{\mu\,:\,X_\mu\in N_k(X_{\rm new})}y_\mu$ with $N_k(X_{\rm new})$ the set of the $k$ closest training points to $X_{\rm new}$. $k$ is chosen by validation. \textbf{Curse of dim}: as dim increase, the points get closer to the boundary. 
+
+\textcolor{red}{Dimensionality reduction}: \textcolor{blue}{SVD}: $X=U\Sigma V^\top$ with $X\in\mathbb R^{n\times d}$ with $U\in\mathbb R^{n\times n}$ orthonormal ($UU^\top=\mathbb I_n$), $V\in\mathbb R^{d\times d}$ orthonormal ($VV^\top=\mathbb I_d$), and $\Sigma\in\mathbb R^{n\times d}$ diagonal with real non-negative $\sigma_\alpha=\Sigma_{\alpha\alpha}$, the \textbf{singular values}, ordered as
+$\sigma_1\ge\sigma_2\ge\dots\ge\sigma_{\min\{n,d\}}\ge0.$
+Columns of $U$: \textbf{left singular vectors}; columns of $V$: \textbf{right singular vectors} (they are the principale direction of PCA). \textcolor{blue}{Singular values}: $X^\top Xv=X^\top(\sigma u)=\sigma(X^\top u)=\sigma^2v, \,
+XX^\top u=X(\sigma v)=\sigma(Xv)=\sigma^2u$
+\textcolor{blue}{Frobenius norm}: $\|X-X^{(k)}\|_F^2=\sum_{\mu,i}\big(X_{\mu i}-X^{(k)}_{\mu i}\big)^2$ \textcolor{blue}{Young--Eckart theorem}: The rank-k approximation $X^{(k)}$ minimizing the Frobenius norm is given by the k first components. \textcolor{blue}{PCA}: 1) Center/mormalize: $X_{\mu i}=\frac{\tilde X_{\mu i}-\frac1n\sum_{\tilde\mu=1}^n\tilde X_{\tilde\mu i}}
+{\sqrt{\frac1n\sum_{\tilde\mu=1}^n\tilde X_{\tilde\mu i}^2-\Big(\frac1n\sum_{\tilde\mu=1}^n\tilde X_{\tilde\mu i}\Big)^2}},\quad\forall i=1,\dots,d$ 2) Do the SVD $X=U\Sigma V^\top$, by computing the eigen-decomposition of the covariance $X^\top X$. The first $k$ right singular vectors $v_i\in\mathbb R^d$, $i=1,\dots,k$, are the \textbf{principal components}. 3) Project and reconstruct on the principal components; the coordinates are $a_{i, t}=[X_{centerd}V]_{t, i}$. Those are called the coefficient svd. Then to reconstruct a data using only k principal components we do: $\hat{x}_t = \bar{x} + s \odot \sum_{i=1}^{k} a_{i,t}\, v_i$ where $s$ is the normalization factor. To choose $k=$ nbre of outliers when plotting the eigenvalues of $XX^T$. 
 
 \end{multicols*}
 \end{document}
