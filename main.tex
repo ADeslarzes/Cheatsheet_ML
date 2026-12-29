@@ -82,6 +82,8 @@ $X^\top Xv=\sigma^2v$, $XX^\top u=\sigma^2u$: $U$ and $V$ are the eigenvectors o
 \textcolor{blue}{Young--Eckart}: the rank-$k$ approximation minimizing the \textbf{Frobenius} norm $\|X-X^{(k)}\|_F^2=\sum_{\mu i}(X_{\mu i}-X^{(k)}_{\mu i})^2$ is $X^{(k)}_{\mu i}=\sum_{\alpha=1}^kU_{\mu\alpha}\sigma_\alpha V_{i\alpha}$, i.e.\ the $k$ \emph{largest} singular values ($\|X\|_F^2=\sum_\alpha\sigma_\alpha^2$).
 \textcolor{blue}{PCA}: 1) center and normalize each direction $i$: $X_{\mu i}=(\tilde X_{\mu i}-\bar{\tilde X}_i)/s_i$, $s_i$ the standard deviation (features become unitless, same scale); 2) SVD of $X$, through the eigen-decomposition of $X^\top X$: the first $k$ right singular vectors $v_i$ are the \textbf{principal components}; 3) project, $a_{i,t}=[X_{\rm centered}V]_{t,i}$ (SVD coefficients), and reconstruct with $k$ components, $\hat x_t=\bar x+s\odot\sum_{i=1}^ka_{i,t}v_i$. Choose $k=$ number of outliers in the histogram of the eigenvalues of $XX^\top$ (large ones, detached from the bulk).
 
+\textcolor{red}{Inference, Statistical Physics \& Monte Carlo Sampling}: 
+
 
 \end{multicols*}
 \end{document}
