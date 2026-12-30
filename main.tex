@@ -124,7 +124,18 @@ where $g^{(l)}$ is the map of layer $l$, $W^{(l)}$ the trainable weights and $p_
 \textcolor{red}{Transformers}: \textcolor{blue}{Attention layer}: Input $X^\mu\in\mathbb R^{T\times d}$, where $T$ is the length of the sequence of tokens. $X_a^\mu\in\mathbb R^d$ is the \textbf{embedding} of the token at position $a$. Layer's output: $t^{\mu,(l+1)}_{ai}=\sum_{b=1}^TA^{(l)}_{ab}\big(t^{\mu,(l)}\big)\sum_{j=1}^dt^{\mu,(l)}_{bj}V^{(l)}_{ji}$ with attention matrix $A=\mathrm{softmax}\Big(\frac{1}{\sqrt r}(tQ)(tK)^\top\Big)$, value matrix $V^{(l)}\in\mathbb R^{d\times d'}$, query matrix $Q\in \mathbb R^{d\times r}$ and key matrix $K\in \mathbb R^{d\times r}$ (the three matrices are weights). 
 \textbf{Idea}: The layer takes the embeddings of each token and project them on a $d'$-dim space (using $V$). Then mixes these projections according to the weights of $A$. $A$ represent the attention the model should pay to each token.
 
-\textcolor{blue}{Multi-head attention}: each head $\gamma$ has its own $Q,K,V$ and gives $t^{(l+1),\gamma}_{a}=\sum_{b=1}^TA^{(l),\gamma}_{ab}\,V^{(l),\gamma\top}t^{(l)}_{b}$; the heads are then concatenated, $t^{\mu,(l+1)}_a=\big(t^{\mu,(l+1),1}_a,\dots,t^{\mu,(l+1),h}_a\big)^\top$. Usually $r=d'=d/h$, so the output keeps the dimension $d$ of the input.
+\textcolor{blue}{Multi-head attention}: each head $\gamma$ has its own $Q,K,V$ and gives $t^{\mu,(l+1),\gamma}_{ai}=\sum_{b=1}^LA^{\mu,(l),\gamma}_{ab}\sum_{j=1}^dt^{\mu,(l)}_{bj}V^{(l),\gamma}_{ji}$; the heads are then concatenated, $t^{\mu,(l+1)}_a=\big(t^{\mu,(l+1),1}_a,\dots,t^{\mu,(l+1),h}_a\big)^\top$. Usually $r=d'=d/h$, so the output keeps the dimension $d$ of the input.
+
+\textcolor{blue}{Token embeddings}: Seperate data into tokens (the number of tokens is chosen by hand and the specific tokens are found by an algorithm) and convert them into vectors in $\mathbb{R}^d$ (done using linear map, CNN, ...). One hot-encoding of the token $R_a\in\mathbb R^{d_{\rm token}}$, with $R_{aj}=1$ if the token at position $a$ is the $j$-th token of the dictionary and $0$ otherwise. Then apply a trainable linear map $W\in\mathbb R^{d\times d_{\rm token}}$ (with $d\ll d_{\rm token}$) to these vectors $X_{ai}=\sum_{j=1}^VW_{ij}R_{aj}+b_i$. We get the vectorised data. We must enforce position encoding with $P_a\in \mathbb{R}^d$ whoch encodes the position of the tokens $t^{\mu,(0)}_{ai}=X^\mu_{ai}+P_{ai},$. It can be: \textbf{Trainable PE:} $P\in\mathbb R^{T\times d}$ trained together with the network. \textbf{Sinusoidal PE} (the original one):
+$\begin{cases}P_{a,2k}=\sin\big(\frac{a}{10000^{2k/d}}\big) P_{a,2k+1}=\cos\big(\frac{a}{10000^{2k/d}}\big)\end{cases}$. \textbf{Rotary PE:} rotate the embedding vectors depending on their position in the sequence, after they are projected by $K$ and $Q$.
+
+\textcolor{blue}{Vanishing and exploding gradients}: error after one layer $e_{a_{l-1}}=\big(\phi^{(l-1)}\big)'\big(h^{\mu,(l-1)}_{a_{l-1}}\big)\sum_{a_l=1}^{p_l}W^{(l)}_{a_la_{l-1}}e^{\mu,(l)}_{a_l}$, if all bigger than 1 -> explodes, smaller than 1 -> vanishes. 
+
+To fix this we normalize the layers $\mu^{\mu,(l)}=\frac{1}{p_l}\sum_{a_l=1}^{p_l}t^{\mu,(l)}_{a_l},\,
+\sigma^2=\frac{1}{p_l}\sum_{a_l=1}^{p_l}\big(t^{\mu,(l)}_{a_l}-\mu\big)^2$
+$t^{\mu,(l)}_{a_l}\leftarrow\frac{t^{\mu,(l)}_{a_l}-\mu}{\sigma}$ or also residual connection: we add the gradient of one layer to all the next ones. 
+
+\textcolor{blue}{Transformer architecture}: Next token prediction (self supervised task). 1) take the tokenised sequence, remove last token and give it to the model as input. 2) take the embedding of the last token and use it to solve a classification problem (predict the class of the hidden token). .....
 
 
 
