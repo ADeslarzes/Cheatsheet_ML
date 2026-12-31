@@ -55,6 +55,7 @@
 \textcolor{red}{General optimization problem}:
 $P(\theta|D)=\frac{P(D|\theta)P(\theta)}{P(D)}$, with $P(\theta|D)$ \textbf{posterior}, $P(D|\theta)$ \textbf{likelihood}, $P(\theta)$ \textbf{prior}, $P(D)$ \textbf{evidence}.
 \textcolor{blue}{MLE}: $\hat\theta=\arg\max_\theta P(D|\theta)$ (no prior); \textcolor{blue}{MAP}: $\hat\theta=\arg\max_\theta P(\theta|D)$.
+
 For $y_\mu=X_\mu^\top w^*+\xi_\mu$, taking $-\log$ of the posterior turns MAP into
 $\mathcal L(w)=\frac1n\sum_\mu-\log P(y_\mu|X_\mu^\top w)+\frac1n\sum_i-\log P(w_i)$, i.e.\ in general
 $\mathcal L(w)=\frac1n\sum_{\mu=1}^n\underbrace{l\big(y_\mu,f_w(X_\mu)\big)}_{\text{loss}}+\frac\lambda n\sum_{i=1}^d\underbrace{r(w_i)}_{\text{regularization}}$,
@@ -137,6 +138,40 @@ $t^{\mu,(l)}_{a_l}\leftarrow\frac{t^{\mu,(l)}_{a_l}-\mu}{\sigma}$ (same mean and
 \textcolor{blue}{Transformer architecture}: Next token prediction (self-supervised task). 1) take the tokenised sequence, remove the last token and give it to the model as input; 2) take the output embedding of the last position and use it to solve a classification problem (predict the ``class'' of the hidden token): apply the \textbf{unembedding} layer (usually $W^\top$), which gives a vector in $\mathbb R^{d_{\rm token}}$, then a softmax $\Rightarrow$ probability of each token of the dictionary; 3) train with cross-entropy, as a supervised classification. Generation: append the sampled token and repeat until the end-of-sequence token. \textbf{GPT-2}: $d_{\rm token}=50$k, $d=768$, learned absolute PE, $L=12$ layers, each $=$ $h=12$-head self-attention $\to$ layer norm $+$ skip $\to$ token-wise MLP with 1 hidden layer (ReLU or GeLU, $\mathrm{gelu}(x)=xC(x)$, $C$ the normal CDF) $\to$ layer norm $+$ skip; then unembedding $+$ softmax ($T=1024$, $r=64$).
 
 \textcolor{blue}{Cost}: $A\in\mathbb R^{T\times T}$ $\Rightarrow$ time quadratic in the context length $T$; but $2drh+dd'h=3d^2$ parameters per layer, independent of $T$ (a fully-connected layer would need $d\times T$).
+
+\textcolor{red}{Unsupervised learning: Generative model}: \textcolor{red}{Auto-encoders}: e.g. but de réduire les dimension. \textcolor{blue}{Another view of PCA}: By Young-Eckart thm the matrices of the p first singular vectors are solu of $\min_W\Big[\mathcal L(W)=\frac1n\sum_{\mu=1}^n\sum_{i=1}^d\Big(X_{\mu i}-\sum_{a=1}^pw^{(2)}_{ia}\sum_jw^{(1)}_{aj}X_{\mu j}\Big)^2\Big]$. This is equivalent to a model with a single hidden layer (width p) with linear activation.
+
+\textcolor{blue}{Deep auto-encoders}: Generalization of above with non-linear activation and several hidden layers. It is composed of 1) \textbf{Encoder}: Take the high-dim input and maps it through one or more hiddden layers to a lowdim central layer (\textbf{bottleneck}) 2) \textbf{Decoder}: reconstruct the high-dim input. Trained to minimize $\mathcal L(W)=\sum_{\mu=1}^nl\big(X_{\mu i};f_W(X_\mu)\big)=\sum_{\mu=1}^n\sum_{i=1}^d\big(X_{\mu i}-[f_W(X_\mu)]_i\big)^2$.
+
+Use: 1) use the encoder to get compressed representation of inputn data for downstream tasks. 2) Generative model: use the decoder. Feed random noise to the bottleneck -> generates new synthetic samples. 
+
+\textcolor{red}{Autoregressive models}: Uses a sequence of values to predict the next element of that sequence. 
+
+1) Data augmentation with causal masking, from a data $X_{\mu,i}$, $i=1,\dots,T$: $\tilde X^{(t)}_\mu=(X_{\mu,1},\dots,X_{\mu,t-1},0,\dots,0).$ 
+
+2) Prediction: $\hat X_{\mu,t}=f_W(\tilde X^{(t)}_\mu)$, with the loss
+$\mathcal L(W)=\frac1n\sum_{\mu=1}^n\sum_{t=1}^Tl\big(X_{\mu,t},f_W(\tilde X^{(t)}_\mu)\big).$
+
+E.g. a) Autoregressive: Fully-connected 1-hidden layer: $\mathcal L(W)=\frac1n\sum_{\mu=1}^n\sum_{t=1}^T\Big(X_{\mu,t}-\sum_{a=1}^pw^{(2)}_a\phi\Big(\sum_{i=1}^{t-1}X_{\mu i}w^{(1)}_{ai}\Big)\Big)^2$. Troncated entry and predict one value at a time.
+
+b) Auto-encoder 1-hidden layer: $\mathcal L(W)=\frac1n\sum_{\mu=1}^n\sum_{t=1}^T\Big(X_{\mu,t}-\sum_{a=1}^pw^{(2)}_{ta}\phi\Big(\sum_{i=1}^{T}X_{\mu i}w^{(1)}_{ai}\Big)\Big)^2.$ Complet sample as entry and generate every composante so the weights $w^{(2)}$ is a matrix.
+
+Generation of sample: 1) Postulate $P_w(X_t|X_{<t})=\frac1Ze^{-l\left(X_t,\,f_W(\tilde X^{(t)})\right)}$
+
+2) Full sequence: $p(X_1,\dots,X_T)=\prod_{t=1}^TP(X_t|X_{<t}).$
+
+Then: 1.\ start with an empty vector; 2.\ for $t=1,\dots,T$ sample $X_t\sim P(\cdot|X_{<t})$; 3.\ append $X_t$ to the sequence.
+
+\textcolor{red}{Diffusion model}: Augment the sample $X_\mu\in\mathbb R^d$ with noise, $\tilde X_\mu=X_\mu+\Delta\epsilon$ with $\epsilon\sim\mathcal N(0,I_d)$, and train the network to restore the original sample:
+$\mathcal L(W)=\mathbb E_\epsilon\frac1n\sum_{\mu=1}^n\sum_{i=1}^d\big(X_{\mu i}-[f_W(\tilde X_\mu)]_i\big)^2$. Expectation on the noise -> don't want to fit a particular noise used. 
+
+New sample generation: Require $\alpha(t),\beta(t):[0,1]\to\mathbb R$, $\delta>0$. Start from $X_{t=1}=Z\sim\mathcal N(0,I_d)$, $l\leftarrow1$, $t\leftarrow1$, and repeat until $t>0$ fails:
+$\hat X_0\leftarrow\mathbb E(X_0|X_t)=f_W(X_t), \,
+X_{t-\delta}\leftarrow X_t\Big(1-\delta\frac{\dot\beta(t)}{\beta(t)}\Big)-\hat X_0\,\delta\Big(\dot\alpha-\frac{\dot\beta(t)}{\beta(t)}\alpha(t)\Big), \,
+t\leftarrow1-l\delta,\, l\leftarrow l+1$ and return $X_{t=0}$.
+
+\textcolor{red}{Generative adversarial networks}: 2 networks against each other: \textbf{discriminator} distinguishing generated samples from real data. \textbf{Generator}: .....
+
 
 \end{multicols*}
 \end{document}
